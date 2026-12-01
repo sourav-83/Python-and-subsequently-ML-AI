@@ -1,44 +1,91 @@
 import streamlit as st
-import pandas as pd
+import time
+
+st.set_page_config(
+    page_title="Streamlit Features Demo",
+    page_icon=":sparkles:",
+    layout="wide"
+)
+
+st.title("Streamlit Features Demo")
+st.subheader("Explore the various features of Streamlit in this demo.") 
+st.write("This demo showcases different Streamlit components and functionalities.")
+
+sidebar = st.sidebar
+
+with sidebar:
+    st.header("Sidebar")
+    st.write("This is the sidebar where you can add widgets and controls.")
+
+    user_name = st.text_input("Enter your name:")
+    options = st.radio("Choose an option:", ["A", "B", "C"])
+    select = st.selectbox("Select a value:", ["Value 1", "Value 2", "Value 3"])
+    range = st.slider("Select a range:", 0, 100, (25, 75))
+
+st.success(f"welcome, **{user_name}**! You have successfully logged in. selected range is {range} and selected option is {options} and selected value is {select}.")
+
+st.divider()
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.markdown("### Column 1")
+    note = st.text_area("Enter some text here:", height=50, placeholder="Type something...")
+    show_metrics = st.checkbox("Show metrics")
+    if st.button("Submit", type="primary"):
+        if note.strip() == "":
+            st.warning("Please enter some text before submitting.")
+        else:
+            with st.spinner("Processing..."):
+                time.sleep(2)  # Simulate a delay for processing
+            st.info(f"The number of letters in your note is: {len(note)}")
+with col2:
+    st.markdown("### Column 2")
+    if show_metrics:
+        m1, m2, m3 = st.columns(3)
+        m1.metric(label="Metric 1", value=42, delta=5)
+        m2.metric(label="Metric 2", value=3.14, delta=-0.1)
+        m3.metric(label="Metric 3", value=100, delta=10)
+    else:
+        st.caption("Metrics are hidden. Check the box in Column 1 to show metrics.")
+
+
+
+st.divider()
+
+st.markdown("### session state demo")
+
+if "counter" not in st.session_state:
+    st.session_state.counter = 0
+
+c_btn1, c_btn2 = st.columns(2)
+
+with c_btn1:
+    if st.button("Increment Counter"):
+        st.session_state.counter += 1
+with c_btn2:
+    st.write(f"Counter Value: {st.session_state.counter}")
+
 import numpy as np
-import pickle
+import pandas as pd
 
-st.set_page_config(page_title="Production ML App", layout="centered")
-st.title("ML based Wine Classifier App")
+df = pd.DataFrame({ 
+    "Day": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    "Sales": [100, 150, 200, 250, 300],
+    
+})
 
-@st.cache_resource
-def load_saved_model():
-    with open("catboost_wine_model.pkl", "rb") as file:
-        package = pickle.load(file)
-    return package["model"], package["feature_names"], package["target_names"]
+st.divider()
 
-model, feature_names, target_names = load_saved_model()
 
-st.sidebar.header("Input Wine Features")
+st.line_chart(df, x="Day", y="Sales", use_container_width=True)
 
-user_input = {}
+st.area_chart(df, x="Day", y="Sales", use_container_width=True)
 
-default_values = [14.23, 1.71, 2.43, 15.6, 127.0, 2.8, 3.066, 0.28, 2.29, 5.64, 1.04, 3.92, 1065.0]
+st.scatter_chart(df, x="Day", y="Sales", use_container_width=True)
 
-for i, col in enumerate(feature_names):
-    val = st.sidebar.slider(
-        label=col,
-        min_value=float(np.floor(default_values[i] * 0.5)),
-        max_value=float(np.floor(default_values[i] * 1.5)),
-        value=float(default_values[i])
-    )
-    user_input[col] = val 
+st.bar_chart(df, x="Day", y="Sales", use_container_width=True)
 
-input_df = pd.DataFrame([user_input])
 
-st.subheader("Your Input Parameters:")
-st.dataframe(input_df)
 
-if st.button("Predict Wine Class", type="primary"):
-    proababilities = model.predict_proba(input_df)
-    predicted_class_idx = np.argmax(proababilities)
-    predicted_class_name = target_names[predicted_class_idx]
-    confidence = np.max(proababilities) * 100
 
-    st.success(f"Predicted Wine Category: **{predicted_class_name}**")
-    st.info(f"Model Confidence: **{confidence:.2f}%**")
